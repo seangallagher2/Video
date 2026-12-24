@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; }
+  video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  #tap {
+    position: fixed; left: 50%; bottom: 10%; transform: translateX(-50%);
+    padding: 14px 26px; border: 0; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9); color: #000;
+    font: 600 17px/1 system-ui, sans-serif;
+  }
+  #tap[hidden] { display: none; }
+</style>
+</head>
+<body>
+<!-- Bump the ?v= number whenever you swap the video so phones don't play a cached copy -->
+<video id="v" src="video.mp4?v=1" autoplay muted playsinline preload="auto"></video>
+<button id="tap">Tap for sound</button>
+<script>
+  // Phones only let a video start on its own if it's muted.
+  // So it starts silent and the first tap anywhere turns the sound on.
+  const v = document.getElementById('v');
+  const tap = document.getElementById('tap');
+
+  // Low power mode on iPhone can still block autoplay so offer a play button instead
+  v.play().catch(() => { tap.textContent = 'Tap to play'; });
+
+  document.addEventListener('click', () => {
+    if (!v.muted && !v.paused) return;
+    v.muted = false;
+    if (v.ended || tap.textContent !== 'Tap to play') v.currentTime = 0;
+    v.play();
+    tap.hidden = true;
+  });
+
+  v.addEventListener('ended', () => {
+    tap.textContent = 'Watch again';
+    tap.hidden = false;
+  });
+</script>
+</body>
+</html>
