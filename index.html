@@ -8,33 +8,30 @@
   html, body { margin: 0; height: 100%; background: #000; }
   video { width: 100%; height: 100%; object-fit: contain; display: block; }
   #tap {
-    position: fixed; left: 50%; bottom: 10%; transform: translateX(-50%);
-    padding: 14px 26px; border: 0; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.9); color: #000;
-    font: 600 17px/1 system-ui, sans-serif;
+    position: fixed; inset: 0; width: 100%; border: 0;
+    background: rgba(0, 0, 0, 0.35); color: #fff;
+    font: 600 24px/1 system-ui, sans-serif;
   }
   #tap[hidden] { display: none; }
 </style>
 </head>
 <body>
-<!-- Bump the ?v= number whenever you swap the video so phones don't play a cached copy -->
-<video id="v" src="video.mp4.mp4?v=1" autoplay muted playsinline preload="auto"></video>
-<button id="tap">Tap for sound</button>
+<!-- Bump the ?v= number whenever you swap the video so phones don't play a cached copy.
+     The #t=0.001 makes iPhones show the first frame instead of a black screen. -->
+<video id="v" src="video.mp4.mp4?v=1#t=0.001" autoplay playsinline preload="auto"></video>
+<button id="tap" hidden>Tap to play</button>
 <script>
-  // Phones only let a video start on its own if it's muted.
-  // So it starts silent and the first tap anywhere turns the sound on.
+  // Try to play with sound straight away. Most phones refuse that until the
+  // person has tapped the page, so if it's refused we wait for one tap instead.
   const v = document.getElementById('v');
   const tap = document.getElementById('tap');
 
-  // Low power mode on iPhone can still block autoplay so offer a play button instead
-  v.play().catch(() => { tap.textContent = 'Tap to play'; });
+  v.play().catch(() => { tap.hidden = false; });
 
-  document.addEventListener('click', () => {
-    if (!v.muted && !v.paused) return;
-    v.muted = false;
-    if (v.ended || tap.textContent !== 'Tap to play') v.currentTime = 0;
-    v.play();
+  tap.addEventListener('click', () => {
     tap.hidden = true;
+    v.currentTime = 0;
+    v.play();
   });
 
   v.addEventListener('ended', () => {
